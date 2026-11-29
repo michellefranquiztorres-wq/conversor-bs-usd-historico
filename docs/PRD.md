@@ -1,93 +1,112 @@
-# PRD · <Nombre de tu producto>
+# PRD — Conversor Bs/USD con histórico
 
-> Documento de requisitos del producto (Product Requirements Document).
-> Complétalo en el Sprint 0 (historia H0.3) y pide la aprobación del profesor en un Issue.
-> Cada requisito funcional (RF) se convierte en un Issue con la plantilla "Historia de usuario".
-
-| Campo | Valor |
-| --- | --- |
-| Alumno | |
-| Proyecto n.º | |
-| Sitio de referencia | |
-| Compañero revisor | |
-| URL desplegada | (se completa en el Sprint 5) |
+**Alumno:** Yennifer Torres  
+**Proyecto n.º:** Pendiente de confirmar  
+**Sitio de referencia:** https://www.xe.com/  
+**Compañero revisor:** Pendiente de confirmar  
+**URL desplegada:** Pendiente (Sprint 5)
 
 ## 1. Problema
 
-¿Qué problema real resuelve y a quién le duele? (3 a 5 líneas)
+Las personas que necesitan convertir bolívares a dólares o dólares a bolívares requieren conocer el valor de cambio utilizado y consultar cuánto representaba su dinero en fechas anteriores. Muchas herramientas permiten conversiones puntuales, pero no siempre ofrecen una consulta histórica sencilla y una visualización clara de la variación de la tasa. Este proyecto busca reunir la conversión de monedas y la consulta de tasas históricas en una aplicación sencilla, accesible y fácil de utilizar.
 
 ## 2. Usuarios
 
-- **Usuario principal:** quién es, qué necesita, desde qué dispositivo entra.
-- **Usuario secundario:**
+- **Usuario principal:** Personas que necesitan consultar y convertir montos entre bolívares (Bs) y dólares estadounidenses (USD), desde computadoras, tabletas o teléfonos móviles.
+- **Usuario secundario:** Estudiantes, comerciantes y personas que necesitan consultar valores de cambio anteriores y analizar su evolución.
 
 ## 3. Objetivo y métrica de éxito
 
-Ejemplo: «Un bodeguero registra una venta en menos de 10 segundos».
+Desarrollar una aplicación web que permita convertir bolívares y dólares de manera sencilla, consultar tasas de cambio históricas y visualizar su evolución, obteniendo resultados claros y en menos de 5 segundos por consulta, bajo condiciones normales de funcionamiento.
 
 ## 4. Alcance del MVP
 
-Entre 5 y 8 funcionalidades que SÍ entran este semestre.
+1. Convertir bolívares a dólares estadounidenses.
+2. Convertir dólares estadounidenses a bolívares.
+3. Mostrar la tasa de cambio utilizada en cada conversión.
+4. Consultar tasas históricas por fecha.
+5. Visualizar la evolución de las tasas mediante un gráfico histórico en Canvas.
+6. Buscar tasas correspondientes a fechas específicas de manera eficiente.
+7. Guardar y consultar los registros históricos de tasas de cambio.
 
-1.
-2.
-3.
-
-### Funcionalidades → carpetas de `src/` (screaming architecture)
-
-Cada funcionalidad del alcance será una carpeta en `src/`. Nómbralas en inglés y en plural.
+### Funcionalidades → carpetas de `src/`
 
 | Funcionalidad | Carpeta |
-| --- | --- |
-| Ejemplo: ventas | `src/sales` |
-| | |
+|---|---|
+| Conversiones de monedas | `src/conversions/` |
+| Tasas de cambio | `src/exchange-rates/` |
+| Historial de tasas | `src/history/` |
+| Gráficos históricos | `src/charts/` |
 
 ## 5. Fuera de alcance
 
-Lo que NO vas a construir.
-
--
+- Operaciones bancarias y transferencias de dinero reales.
+- Compra o venta de divisas.
+- Gestión de cuentas de usuario y autenticación en la primera versión.
+- Aplicación móvil nativa.
+- Predicción automática de tasas futuras.
+- Integración con entidades bancarias.
 
 ## 6. Requisitos funcionales
 
-| ID | Requisito | Prioridad (alta, media, baja) |
-| --- | --- | --- |
-| RF-01 | | |
-| RF-02 | | |
+| ID | Requisito | Prioridad |
+|---|---|---|
+| RF-01 | El sistema deberá convertir bolívares a dólares utilizando la tasa de cambio disponible. | Alta |
+| RF-02 | El sistema deberá convertir dólares a bolívares utilizando la tasa de cambio disponible. | Alta |
+| RF-03 | El sistema deberá mostrar la tasa de cambio utilizada en cada operación. | Alta |
+| RF-04 | El sistema deberá permitir consultar tasas de cambio históricas por fecha. | Alta |
+| RF-05 | El sistema deberá representar gráficamente la evolución histórica de las tasas mediante Canvas. | Alta |
+| RF-06 | El sistema deberá localizar una tasa histórica correspondiente a una fecha mediante búsqueda binaria. | Alta |
+| RF-07 | El sistema deberá almacenar y recuperar las tasas de cambio históricas. | Alta |
 
 ## 7. Requisitos no funcionales
 
-- Responsive, móvil primero (375 px y 1280 px).
-- Lighthouse ≥ 90 en Accesibilidad y Buenas prácticas.
-- 0 errores en la consola del navegador.
-- Funciona con 10.000 registros sin congelarse.
+- Diseño responsive, móvil primero, compatible con resoluciones de 375 px y 1280 px.
+- Lighthouse igual o superior a 90 en Accesibilidad y Buenas prácticas.
+- Cero errores en la consola del navegador.
+- Capacidad de trabajar con 10.000 registros sin congelar la interfaz.
+- Validación de los datos ingresados por el usuario.
+- Uso de PostgreSQL para el almacenamiento de datos.
+- Interfaz intuitiva y de fácil utilización.
 
 ## 8. Modelo de datos
 
-Diagrama entidad-relación y tablas PostgreSQL con tipos, claves y restricciones.
-GitHub dibuja diagramas Mermaid; edita este ejemplo:
+### Entidad: Tasa de cambio
+
+| Campo | Tipo | Restricción |
+|---|---|---|
+| id | SERIAL | PK |
+| fecha | DATE | NOT NULL, UNIQUE |
+| tasa | NUMERIC(18,6) | NOT NULL, mayor que cero |
+| moneda_origen | VARCHAR(3) | NOT NULL |
+| moneda_destino | VARCHAR(3) | NOT NULL |
+| fuente | TEXT | Opcional |
+
+La entidad almacenará los valores históricos de las tasas de cambio para permitir conversiones y consultas por fecha.
 
 ```mermaid
 erDiagram
-  CLIENTE ||--o{ PEDIDO : hace
-  PEDIDO ||--|{ LINEA_PEDIDO : contiene
-  PRODUCTO ||--o{ LINEA_PEDIDO : aparece_en
-  CLIENTE {
-    int id PK
-    text nombre
-    text telefono
-  }
-  PEDIDO {
-    int id PK
-    int cliente_id FK
-    timestamptz creado_en
-  }
+    TASA_CAMBIO {
+        int id PK
+        date fecha UK
+        numeric tasa
+        varchar moneda_origen
+        varchar moneda_destino
+        text fuente
+    }
 ```
 
 ## 9. Reto técnico distintivo
 
-El que te tocó en el catálogo y cómo piensas resolverlo.
+El reto técnico asignado consiste en desarrollar un gráfico histórico mediante Canvas y realizar búsquedas de tasas por fecha utilizando búsqueda binaria.
+
+Para el gráfico se utilizará Canvas, permitiendo representar visualmente los cambios de las tasas de cambio a través del tiempo. Para las consultas históricas se empleará búsqueda binaria sobre los registros ordenados por fecha, reduciendo la cantidad de comparaciones necesarias para localizar una tasa.
 
 ## 10. Riesgos y preguntas abiertas
 
--
+- Disponibilidad y confiabilidad de la fuente de las tasas de cambio.
+- Diferencias entre tasas de cambio publicadas por distintas fuentes.
+- Manejo de fechas en las que no exista un registro de tasa.
+- Precisión de los cálculos y redondeo de los resultados.
+- Rendimiento del gráfico cuando se consulten grandes cantidades de registros.
+- Definir el mecanismo de actualización y carga de las tasas históricas.
