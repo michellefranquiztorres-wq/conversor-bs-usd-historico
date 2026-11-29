@@ -58,18 +58,22 @@ Al inspeccionar la pestaña Application se observó que el sitio almacena inform
 
 ## 6. Hallazgos
 
+
+## 6. Hallazgos
+
 | # | Hallazgo | Captura |
 |---|---|---|
-| 1 | Se identificaron elementos de la estructura HTML del sitio mediante DevTools, incluyendo etiquetas utilizadas para organizar el contenido. | 01-estructura-elements.png |
-| 2 | Se verificó la presencia de etiquetas semánticas como header, nav, main, section y footer. | 02-etiquetas-semanticas.png |
-| 3 | Se inspeccionaron elementos de la interfaz para observar características de presentación y tipografía. | 03-main-display-tipografia.png |
-| 4 | Se comprobó mediante estilos calculados que el contenedor seleccionado utiliza display: block. | 04-contenedor-display-block.png |
-| 5 | Se observó una respuesta de tipo JSON en las solicitudes de red del sitio. | 05-respuesta-network-json.png |
-| 6 | Se identificó otra respuesta JSON relacionada con configuraciones del sitio durante la inspección de Network. | 06-network-config-response.png |
-| 7 | Se comprobó que al modificar la cantidad ingresada en el conversor, el resultado de la conversión se actualiza. | 07-conversion-cambio-cantidad.png |
-| 8 | Se verificó que el selector de monedas despliega una lista de opciones que permite seleccionar diferentes divisas. | 08-selector-monedas.png |
-| 9 | Se comprobó que los gráficos históricos permiten visualizar el comportamiento de un par de monedas y seleccionar un período de un año. | 09-grafico-historico.png |
-| 10 | Al posicionar el cursor sobre un punto del gráfico histórico, se muestra información específica correspondiente a ese punto. | 10-consulta-punto-grafico.png |
+| 1 | Se identificaron elementos de la estructura HTML del sitio mediante DevTools. | [Captura 01](img/01-estructura-elements.jpg) |
+| 2 | Se verificó la presencia de etiquetas semánticas como header, nav, main, section y footer. | [Captura 02](img/02-etiquetas-semanticas.jpg) |
+| 3 | Se inspeccionaron elementos de la interfaz para observar características de presentación y tipografía. | [Captura 03](img/03-etiquetas-semanticas.jpg) |
+| 4 | Se comprobó mediante estilos calculados que el contenedor seleccionado utiliza display: block. | [Captura 04](img/04-contenedor-display-block.jpg) |
+| 5 | Se observó una respuesta de tipo JSON en las solicitudes de red del sitio. | [Captura 05](img/05-respuesta-network-json.jpg) |
+| 6 | Se identificó otra respuesta JSON relacionada con configuraciones del sitio durante la inspección de Network. | [Captura 06](img/06-network-config-response.jpg) |
+| 7 | Se comprobó que al modificar la cantidad ingresada en el conversor, el resultado se actualiza. | [Captura 07](img/07-conversion-cambio-cantidad.jpg) |
+| 8 | Se verificó que el selector de monedas despliega una lista de opciones para seleccionar diferentes divisas. | [Captura 08](img/08-selector-monedas.jpg) |
+| 9 | Se comprobó que los gráficos históricos permiten visualizar el comportamiento de un par de monedas y seleccionar un período de un año. | [Captura 09](img/09-grafico-historico.jpg) |
+| 10 | Al posicionar el cursor sobre un punto del gráfico histórico, se muestra información específica correspondiente a ese punto. | [Captura 10](img/10-consulta-punto-grafico.jpg) |
+
 
 ## 7. Tres mejoras que hice en mi versión (H1.3)
 
