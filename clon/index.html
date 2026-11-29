@@ -1,19 +1,202 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Recreación · Inicio</title>
-    <link rel="stylesheet" href="./styles.css" />
-  </head>
-  <body>
-    <header>
-      <!-- Tu marca, no la del sitio original -->
-    </header>
-    <main>
-      <!-- Pantalla 1 de 3 -->
-    </main>
-    <footer></footer>
-    <script src="./main.js"></script>
-  </body>
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Conversor de bolívares y dólares con histórico de tasas de cambio." />
+  <title>CambioVenezuela | Conversor</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+
+<body>
+  <header class="topbar">
+    <a class="brand" href="#">
+      <span class="brand-icon">₿</span>
+      <span>Cambio<span class="brand-highlight">Venezuela</span></span>
+    </a>
+
+    <nav class="navigation">
+      <button class="nav-btn active" data-screen="inicio">Conversor</button>
+      <button class="nav-btn" data-screen="listado">Histórico</button>
+    </nav>
+
+    <div class="header-label">Bs. / USD</div>
+  </header>
+
+  <main class="container">
+
+    <!-- PANTALLA 1: INICIO -->
+    <section id="inicio" class="screen active">
+      <div class="welcome">
+        <span class="eyebrow">CONVERSOR DE DIVISAS</span>
+        <h1>Calcula tu cambio <span>al instante.</span></h1>
+        <p>Consulta y convierte bolívares y dólares de forma sencilla.</p>
+      </div>
+
+      <div class="converter-card">
+        <div class="card-heading">
+          <h2>Conversión de moneda</h2>
+          <span class="live-dot">Consulta</span>
+        </div>
+
+        <div class="currency-box">
+          <label for="amount">Tienes</label>
+          <div class="currency-input">
+            <input id="amount" type="number" value="100" min="0" />
+            <button class="currency-select" id="fromCurrency">USD ▾</button>
+          </div>
+        </div>
+
+        <button class="swap-btn" id="swapCurrencies" aria-label="Cambiar monedas">⇅</button>
+
+        <div class="currency-box result-box">
+          <label>Recibes</label>
+          <div class="currency-input">
+            <input id="result" type="text" value="—" readonly />
+            <span class="currency-symbol" id="toCurrency">VES</span>
+          </div>
+        </div>
+
+        <div class="rate-info" id="rateInfo">
+          Ingresa una cantidad para calcular la conversión.
+        </div>
+
+        <button class="convert-btn" id="convertBtn">Convertir ahora</button>
+      </div>
+
+      <div class="feature-grid">
+        <article class="feature-card">
+          <div class="feature-icon">↗</div>
+          <h3>Conversión rápida</h3>
+          <p>Calcula el equivalente entre dólares y bolívares.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon">◷</div>
+          <h3>Histórico</h3>
+          <p>Consulta las tasas registradas por fecha.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon">⌁</div>
+          <h3>Información clara</h3>
+          <p>Visualiza los valores de manera sencilla.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- PANTALLA 2: LISTADO -->
+    <section id="listado" class="screen">
+      <div class="page-heading">
+        <span class="eyebrow">REGISTROS</span>
+        <h1>Histórico de <span>tasas</span></h1>
+        <p>Consulta los valores registrados en distintas fechas.</p>
+      </div>
+
+      <div class="history-card">
+        <div class="history-header">
+          <h2>Registro de cambio</h2>
+          <span class="history-count">Histórico</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Moneda</th>
+                <th>Tasa</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="historyBody">
+              <tr>
+                <td>29/11/2026</td>
+                <td>USD / VES</td>
+                <td>—</td>
+                <td><button class="detail-btn" data-detail="29/11/2026">Ver</button></td>
+              </tr>
+              <tr>
+                <td>28/11/2026</td>
+                <td>USD / VES</td>
+                <td>—</td>
+                <td><button class="detail-btn" data-detail="28/11/2026">Ver</button></td>
+              </tr>
+              <tr>
+                <td>27/11/2026</td>
+                <td>USD / VES</td>
+                <td>—</td>
+                <td><button class="detail-btn" data-detail="27/11/2026">Ver</button></td>
+              </tr>
+              <tr>
+                <td>26/11/2026</td>
+                <td>USD / VES</td>
+                <td>—</td>
+                <td><button class="detail-btn" data-detail="26/11/2026">Ver</button></td>
+              </tr>
+              <tr>
+                <td>25/11/2026</td>
+                <td>USD / VES</td>
+                <td>—</td>
+                <td><button class="detail-btn" data-detail="25/11/2026">Ver</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANTALLA 3: DETALLE -->
+    <section id="detalle" class="screen">
+      <button class="back-btn" id="backToList">← Volver al histórico</button>
+
+      <div class="page-heading">
+        <span class="eyebrow">DETALLE DE CONSULTA</span>
+        <h1>Detalle de <span>la tasa</span></h1>
+        <p>Información correspondiente al registro seleccionado.</p>
+      </div>
+
+      <div class="detail-card">
+        <div class="detail-top">
+          <span class="detail-icon">$</span>
+          <div>
+            <h2>USD / VES</h2>
+            <p id="detailDate">Fecha del registro</p>
+          </div>
+        </div>
+
+        <div class="detail-value">
+          <span>Valor de la tasa</span>
+          <strong id="detailRate">—</strong>
+          <small>Bolívares por dólar</small>
+        </div>
+
+        <div class="detail-stats">
+          <div>
+            <span>Moneda base</span>
+            <strong>USD</strong>
+          </div>
+          <div>
+            <span>Moneda de destino</span>
+            <strong>VES</strong>
+          </div>
+          <div>
+            <span>Tipo de consulta</span>
+            <strong>Histórica</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <span>CambioVenezuela</span>
+    <span>Herramienta de consulta y conversión</span>
+  </footer>
+
+  <script src="./main.js"></script>
+</body>
+
 </html>
