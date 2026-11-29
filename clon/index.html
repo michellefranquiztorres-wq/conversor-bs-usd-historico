@@ -5,20 +5,26 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Conversor de bolívares y dólares con histórico de tasas de cambio." />
+  <meta name="theme-color" content="#101c35" />
   <title>CambioVenezuela | Conversor</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 
 <body>
   <header class="topbar">
-    <a class="brand" href="#">
-      <span class="brand-icon">₿</span>
+    <a class="brand" href="#inicio" aria-label="CambioVenezuela, ir al inicio">
+      <span class="brand-icon" aria-hidden="true">₿</span>
       <span>Cambio<span class="brand-highlight">Venezuela</span></span>
     </a>
 
-    <nav class="navigation">
-      <button class="nav-btn active" data-screen="inicio">Conversor</button>
-      <button class="nav-btn" data-screen="listado">Histórico</button>
+    <nav class="navigation" aria-label="Navegación principal">
+      <button class="nav-btn active" data-screen="inicio" aria-label="Ir a la pantalla del conversor"
+        aria-current="page">
+        Conversor
+      </button>
+      <button class="nav-btn" data-screen="listado" aria-label="Ir a la pantalla del histórico">
+        Histórico
+      </button>
     </nav>
 
     <div class="header-label">Bs. / USD</div>
@@ -27,10 +33,10 @@
   <main class="container">
 
     <!-- PANTALLA 1: INICIO -->
-    <section id="inicio" class="screen active">
+    <section id="inicio" class="screen active" aria-labelledby="titulo-inicio">
       <div class="welcome">
         <span class="eyebrow">CONVERSOR DE DIVISAS</span>
-        <h1>Calcula tu cambio <span>al instante.</span></h1>
+        <h1 id="titulo-inicio">Calcula tu cambio <span>al instante.</span></h1>
         <p>Consulta y convierte bolívares y dólares de forma sencilla.</p>
       </div>
 
@@ -43,43 +49,52 @@
         <div class="currency-box">
           <label for="amount">Tienes</label>
           <div class="currency-input">
-            <input id="amount" type="number" value="100" min="0" />
-            <button class="currency-select" id="fromCurrency">USD ▾</button>
+            <input id="amount" name="amount" type="number" value="100" min="0" step="any" inputmode="decimal"
+              aria-describedby="rateInfo" />
+            <button class="currency-select" id="fromCurrency" type="button"
+              aria-label="Moneda de origen: dólares estadounidenses">
+              USD ▾
+            </button>
           </div>
         </div>
 
-        <button class="swap-btn" id="swapCurrencies" aria-label="Cambiar monedas">⇅</button>
+        <button class="swap-btn" id="swapCurrencies" type="button" aria-label="Intercambiar moneda de origen y destino">
+          ⇅
+        </button>
 
         <div class="currency-box result-box">
-          <label>Recibes</label>
+          <label for="result">Recibes</label>
           <div class="currency-input">
-            <input id="result" type="text" value="—" readonly />
+            <input id="result" name="result" type="text" value="—" readonly aria-label="Resultado de la conversión"
+              aria-live="polite" />
             <span class="currency-symbol" id="toCurrency">VES</span>
           </div>
         </div>
 
-        <div class="rate-info" id="rateInfo">
+        <div class="rate-info" id="rateInfo" role="status" aria-live="polite">
           Ingresa una cantidad para calcular la conversión.
         </div>
 
-        <button class="convert-btn" id="convertBtn">Convertir ahora</button>
+        <button class="convert-btn" id="convertBtn" type="button">
+          Convertir ahora
+        </button>
       </div>
 
       <div class="feature-grid">
         <article class="feature-card">
-          <div class="feature-icon">↗</div>
+          <div class="feature-icon" aria-hidden="true">↗</div>
           <h3>Conversión rápida</h3>
           <p>Calcula el equivalente entre dólares y bolívares.</p>
         </article>
 
         <article class="feature-card">
-          <div class="feature-icon">◷</div>
+          <div class="feature-icon" aria-hidden="true">◷</div>
           <h3>Histórico</h3>
           <p>Consulta las tasas registradas por fecha.</p>
         </article>
 
         <article class="feature-card">
-          <div class="feature-icon">⌁</div>
+          <div class="feature-icon" aria-hidden="true">⌁</div>
           <h3>Información clara</h3>
           <p>Visualiza los valores de manera sencilla.</p>
         </article>
@@ -87,10 +102,10 @@
     </section>
 
     <!-- PANTALLA 2: LISTADO -->
-    <section id="listado" class="screen">
+    <section id="listado" class="screen" aria-labelledby="titulo-historico">
       <div class="page-heading">
         <span class="eyebrow">REGISTROS</span>
-        <h1>Histórico de <span>tasas</span></h1>
+        <h1 id="titulo-historico">Histórico de <span>tasas</span></h1>
         <p>Consulta los valores registrados en distintas fechas.</p>
       </div>
 
@@ -102,12 +117,15 @@
 
         <div class="table-wrap">
           <table>
+            <caption class="visually-hidden">
+              Histórico de tasas de cambio entre dólares y bolívares
+            </caption>
             <thead>
               <tr>
-                <th>Fecha</th>
-                <th>Moneda</th>
-                <th>Tasa</th>
-                <th></th>
+                <th scope="col">Fecha</th>
+                <th scope="col">Moneda</th>
+                <th scope="col">Tasa</th>
+                <th scope="col">Acción</th>
               </tr>
             </thead>
             <tbody id="historyBody">
@@ -115,31 +133,36 @@
                 <td>29/11/2026</td>
                 <td>USD / VES</td>
                 <td>—</td>
-                <td><button class="detail-btn" data-detail="29/11/2026">Ver</button></td>
+                <td><button class="detail-btn" type="button" data-detail="29/11/2026"
+                    aria-label="Ver detalle del 29 de noviembre de 2026">Ver</button></td>
               </tr>
               <tr>
                 <td>28/11/2026</td>
                 <td>USD / VES</td>
                 <td>—</td>
-                <td><button class="detail-btn" data-detail="28/11/2026">Ver</button></td>
+                <td><button class="detail-btn" type="button" data-detail="28/11/2026"
+                    aria-label="Ver detalle del 28 de noviembre de 2026">Ver</button></td>
               </tr>
               <tr>
                 <td>27/11/2026</td>
                 <td>USD / VES</td>
                 <td>—</td>
-                <td><button class="detail-btn" data-detail="27/11/2026">Ver</button></td>
+                <td><button class="detail-btn" type="button" data-detail="27/11/2026"
+                    aria-label="Ver detalle del 27 de noviembre de 2026">Ver</button></td>
               </tr>
               <tr>
                 <td>26/11/2026</td>
                 <td>USD / VES</td>
                 <td>—</td>
-                <td><button class="detail-btn" data-detail="26/11/2026">Ver</button></td>
+                <td><button class="detail-btn" type="button" data-detail="26/11/2026"
+                    aria-label="Ver detalle del 26 de noviembre de 2026">Ver</button></td>
               </tr>
               <tr>
                 <td>25/11/2026</td>
                 <td>USD / VES</td>
                 <td>—</td>
-                <td><button class="detail-btn" data-detail="25/11/2026">Ver</button></td>
+                <td><button class="detail-btn" type="button" data-detail="25/11/2026"
+                    aria-label="Ver detalle del 25 de noviembre de 2026">Ver</button></td>
               </tr>
             </tbody>
           </table>
@@ -148,18 +171,20 @@
     </section>
 
     <!-- PANTALLA 3: DETALLE -->
-    <section id="detalle" class="screen">
-      <button class="back-btn" id="backToList">← Volver al histórico</button>
+    <section id="detalle" class="screen" aria-labelledby="titulo-detalle">
+      <button class="back-btn" id="backToList" type="button">
+        ← Volver al histórico
+      </button>
 
       <div class="page-heading">
         <span class="eyebrow">DETALLE DE CONSULTA</span>
-        <h1>Detalle de <span>la tasa</span></h1>
+        <h1 id="titulo-detalle">Detalle de <span>la tasa</span></h1>
         <p>Información correspondiente al registro seleccionado.</p>
       </div>
 
       <div class="detail-card">
         <div class="detail-top">
-          <span class="detail-icon">$</span>
+          <span class="detail-icon" aria-hidden="true">$</span>
           <div>
             <h2>USD / VES</h2>
             <p id="detailDate">Fecha del registro</p>
