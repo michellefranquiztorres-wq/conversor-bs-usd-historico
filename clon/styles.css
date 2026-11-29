@@ -1,12 +1,12 @@
 :root {
     --primary: #173b67;
     --primary-light: #24558b;
-    --accent: #37b7a1;
+    --accent: #176b5c;
     --background: #f3f6fa;
     --surface: #ffffff;
     --text: #192c43;
-    --muted: #75859a;
-    --border: #e4eaf1;
+    --muted: #53657a;
+    --border: #d5dee8;
     --radius: 18px;
     --shadow: 0 12px 35px rgba(23, 59, 103, 0.07);
 }
@@ -33,10 +33,34 @@ button {
     cursor: pointer;
 }
 
+/* ACCESIBILIDAD */
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+:focus-visible {
+    outline: 3px solid #176b5c;
+    outline-offset: 3px;
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
 /* HEADER */
 
 .topbar {
-    height: 76px;
+    min-height: 76px;
     background: var(--surface);
     border-bottom: 1px solid var(--border);
     display: flex;
@@ -83,7 +107,7 @@ button {
     padding: 11px 18px;
     border-radius: 10px;
     font-weight: 600;
-    transition: 0.2s;
+    transition: background 0.2s, color 0.2s;
 }
 
 .nav-btn:hover,
@@ -191,8 +215,8 @@ button {
 
 .live-dot,
 .history-count {
-    background: #e8f7f3;
-    color: #22947f;
+    background: #e5f4ef;
+    color: #155c4e;
     border-radius: 30px;
     padding: 7px 12px;
     font-size: 12px;
@@ -256,7 +280,7 @@ button {
     background: white;
     color: var(--primary);
     font-size: 20px;
-    transition: 0.2s;
+    transition: background 0.2s, color 0.2s, transform 0.2s;
 }
 
 .swap-btn:hover {
@@ -267,11 +291,11 @@ button {
 
 .result-box {
     background: #edf7f6;
-    border-color: #d8eeea;
+    border-color: #c9e3dc;
 }
 
 .result-box input {
-    color: #219582;
+    color: #155c4e;
 }
 
 .rate-info {
@@ -289,7 +313,7 @@ button {
     border-radius: 12px;
     padding: 15px;
     font-weight: 700;
-    transition: 0.2s;
+    transition: background 0.2s, transform 0.2s;
 }
 
 .convert-btn:hover {
@@ -311,7 +335,7 @@ button {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 15px;
-    transition: 0.2s;
+    transition: transform 0.2s, box-shadow 0.2s;
 }
 
 .feature-card:hover {
@@ -323,8 +347,8 @@ button {
     width: 43px;
     height: 43px;
     border-radius: 12px;
-    background: #eaf5f5;
-    color: var(--accent);
+    background: #e5f4ef;
+    color: #155c4e;
     display: grid;
     place-items: center;
     font-size: 22px;
@@ -364,8 +388,8 @@ table {
 }
 
 th {
-    background: #f6f8fb;
-    color: var(--muted);
+    background: #f1f4f8;
+    color: #455970;
     text-align: left;
     font-size: 12px;
     padding: 15px;
@@ -379,13 +403,13 @@ td {
 }
 
 tbody tr:hover {
-    background: #f8fbfd;
+    background: #f1f5f9;
 }
 
 .detail-btn {
-    border: 1px solid #dbe7f2;
+    border: 1px solid #cbd8e6;
     color: var(--primary);
-    background: #f2f7fb;
+    background: #edf3f9;
     padding: 8px 14px;
     border-radius: 8px;
     font-weight: 700;
@@ -429,8 +453,8 @@ tbody tr:hover {
     width: 55px;
     height: 55px;
     border-radius: 15px;
-    background: #e9f5f3;
-    color: var(--accent);
+    background: #e5f4ef;
+    color: #155c4e;
     font-size: 24px;
     font-weight: 800;
 }
@@ -470,7 +494,7 @@ tbody tr:hover {
 }
 
 .detail-stats div {
-    background: #f6f8fb;
+    background: #f1f4f8;
     padding: 18px;
     border-radius: 12px;
 }
@@ -623,5 +647,19 @@ tbody tr:hover {
         flex-direction: column;
         gap: 8px;
         text-align: center;
+    }
+}
+
+/* PREFERENCIAS DE MOVIMIENTO */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
     }
 }
