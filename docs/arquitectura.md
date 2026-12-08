@@ -1,87 +1,121 @@
-# Arquitectura · Screaming architecture
+# Arquitectura · CambioVenezuela
 
-Este proyecto usa **screaming architecture** (arquitectura que grita): al abrir `src/` se entiende
-**de qué trata el producto**, no con qué tecnología está hecho. Cada carpeta de primer nivel es una
-**funcionalidad del negocio**, y cada funcionalidad contiene todo lo suyo: modelo, SQL, API y pantalla.
+## 1. Enfoque arquitectónico
 
-> El término viene de Robert C. Martin: así como el plano de una casa "grita" *cocina*, *dormitorio*,
-> *baño*, la estructura de un sistema debe gritar *ventas*, *inventario*, *clientes*, no
-> *controllers*, *models*, *services*.
+CambioVenezuela utiliza el enfoque de Screaming Architecture (arquitectura que grita), cuyo propósito es organizar el código de acuerdo con las funcionalidades principales del producto y no solamente según aspectos técnicos.
 
-## Estructura
+La estructura permite identificar que el sistema está orientado a la conversión de monedas, consulta de tasas de cambio, visualización del historial y representación gráfica de los valores históricos.
 
-```
+## 2. Estructura del proyecto
+
+```text
 src/
-├── tasks/                  ← FUNCIONALIDAD de ejemplo: reemplázala por las tuyas
-│   ├── task.model.ts       tipos + validación Zod (los usan la API y el frontend)
-│   ├── task.repository.ts  SQL escrito a mano y parametrizado
-│   ├── task.routes.ts      endpoints HTTP de la funcionalidad
-│   ├── task.api.ts         llamadas del frontend a esos endpoints
-│   └── task.view.ts        pantalla (DOM)
-├── shared/                 ← lo técnico y reutilizable, sin reglas de ningún negocio
-│   ├── config.ts  db.ts  logger.ts  http-client.ts  operation-log.ts
-│   ├── structures/         tus estructuras de datos (E3): pila, lista, cola, tabla hash
-│   └── algorithms/         tus algoritmos (E4): ordenamiento, búsqueda, benchmark
-└── app/                    ← arranque: conecta las funcionalidades
-    ├── server.ts           arranca la API y maneja las señales (SIGINT, SIGTERM)
-    ├── create-app.ts       monta las rutas de cada funcionalidad
-    └── web/                index.html, main.ts (arranca las pantallas), styles.css
-```
-
-## Cómo se ve en un producto real
-
-Ejemplo, proyecto 1 · *Punto de venta para bodega*:
-
-```
-src/
-├── products/      catálogo, código de barras, precios
-├── inventory/     existencias, entradas, ajustes
-├── sales/         venta, carrito, deshacer (usa shared/structures/stack.ts)
-├── customers/     clientes y su historial
-├── reports/       reporte de ventas con JOIN y gráfico en Canvas
-├── auth/          registro, inicio de sesión y roles
+├── conversions/
+│   ├── conversions.model.ts
+│   └── conversions.view.ts
+│
+├── exchange-rates/
+│   ├── exchange-rates.model.ts
+│   ├── exchange-rates.api.ts
+│   ├── exchange-rates.repository.ts
+│   └── exchange-rates.routes.ts
+│
+├── history/
+│   ├── history.model.ts
+│   └── history.view.ts
+│
+├── charts/
+│   ├── charts.model.ts
+│   └── charts.view.ts
+│
 ├── shared/
+│   ├── config.ts
+│   ├── db.ts
+│   ├── http-client.ts
+│   ├── logger.ts
+│   ├── operation-log.ts
+│   ├── algorithms/
+│   └── structures/
+│
 └── app/
+    ├── create-app.ts
+    ├── server.ts
+    └── web/
+        ├── index.html
+        ├── main.ts
+        └── styles.css
 ```
 
-Sin leer una línea de código se sabe que es un sistema de ventas. Con capas técnicas
-(`controllers/`, `models/`, `services/`) podría ser cualquier cosa.
+## 3. Descripción de las funcionalidades
 
-## Reglas
+**Conversions (conversiones):** permite introducir cantidades y calcular su equivalencia entre bolívares y dólares, utilizando la tasa de cambio disponible.
 
-| Regla | Por qué |
-| --- | --- |
-| Una carpeta por funcionalidad, con nombre del negocio en inglés y en plural (`sales`, `appointments`) | La estructura cuenta qué hace el producto |
-| Cada funcionalidad tiene su `*.model.ts` | Sus tipos son el contrato entre API, base de datos y pantalla |
-| Prohibidas en `src/` las carpetas por capa técnica: `controllers`, `models`, `services`, `routes`, `views`, `utils`, `lib`, `server`, `web`… | Repartirían una funcionalidad en cinco lugares |
-| `shared/` no importa nada de ninguna funcionalidad | Lo compartido no puede depender del negocio |
-| Las funcionalidades no importan nada de `app/` | `app/` conecta las funcionalidades, no al revés |
-| Una funcionalidad puede usar otra solo a través de su `*.model.ts` o su repositorio | Así el acoplamiento se ve y se controla |
-| Las migraciones viven en `db/migrations/` | PostgreSQL necesita un único orden de migraciones |
+**Exchange-rates (tasas de cambio):** administra las tasas históricas mediante una API REST. Incluye modelos, consultas SQL parametrizadas, repositorio y rutas para registrar, consultar, modificar y eliminar tasas.
 
-`tests/unit/architecture.test.ts` comprueba estas reglas en cada `npm test` y en la CI. Si alguien crea
-`src/controllers/`, la CI queda en rojo.
+**History (historial):** permite consultar y presentar los registros históricos de las tasas de cambio, organizados por fecha.
 
-## Cómo agregar una funcionalidad nueva
+**Charts (gráficos):** representa gráficamente la evolución histórica de las tasas mediante Canvas.
 
-1. Crea la carpeta: `src/sales/`.
-2. `sale.model.ts`: tipos y esquema Zod.
-3. Migración `db/migrations/00N_sales.sql` con sus tablas.
-4. `sale.repository.ts`: el SQL.
-5. `sale.routes.ts`: los endpoints. Móntalos en `src/app/create-app.ts`: `app.use('/api/sales', …)`.
-6. `sale.api.ts` y `sale.view.ts`: la pantalla. Arráncala en `src/app/web/main.ts`.
-7. Pruebas en `tests/integration/sales.api.test.ts`.
+## 4. Elementos compartidos
 
-## Diagrama
+La carpeta `shared/` contiene recursos técnicos reutilizables que pueden ser utilizados por las funcionalidades sin depender de las reglas particulares de cada una.
+
+- `config.ts`: configuración general.
+- `db.ts`: conexión con PostgreSQL.
+- `http-client.ts`: cliente para solicitudes HTTP.
+- `logger.ts`: registro de eventos y mensajes de depuración.
+- `operation-log.ts`: registro de operaciones.
+- `structures/`: estructuras de datos como pilas, listas, colas y tablas hash.
+- `algorithms/`: algoritmos de búsqueda, ordenamiento y benchmark.
+
+## 5. Aplicación principal
+
+La carpeta `app/` conecta los componentes del sistema y permite iniciar su funcionamiento.
+
+- `server.ts`: inicia el servidor.
+- `create-app.ts`: configura la aplicación y monta las rutas de la API.
+- `web/index.html`: estructura de la interfaz.
+- `web/main.ts`: conecta e inicia las vistas de las funcionalidades.
+- `web/styles.css`: define los estilos visuales.
+
+## 6. Reglas de organización
+
+| Regla | Aplicación en el proyecto |
+|---|---|
+| Una carpeta por funcionalidad | Se utilizan conversions, exchange-rates, history y charts. |
+| Cada funcionalidad tiene su modelo | Cada carpeta dispone de su archivo *.model.ts. |
+| Evitar carpetas por capas técnicas | No se utilizan carpetas generales como controllers, models o services. |
+| Independencia de shared | Los recursos compartidos no dependen de las funcionalidades. |
+| Separación de responsabilidades | app conecta las funcionalidades sin contener sus reglas de negocio. |
+| Migraciones centralizadas | Las migraciones SQL se encuentran en db/migrations/. |
+
+## 7. Comunicación entre componentes
+
+La interfaz utiliza las funciones de las funcionalidades para obtener y presentar información. La API de tasas de cambio recibe las solicitudes HTTP, valida los datos y utiliza el repositorio para ejecutar consultas parametrizadas en PostgreSQL.
+
+El historial y los gráficos utilizan los datos obtenidos de las tasas de cambio para presentar la información correspondiente.
+
+## 8. Diagrama de arquitectura
 
 ```mermaid
-flowchart LR
-  U[Navegador] -->|HTTP| W[app/web<br/>main.ts]
-  W --> V[funcionalidad/*.view.ts<br/>*.api.ts]
-  V -->|fetch /api| R[funcionalidad/*.routes.ts]
-  R --> P[funcionalidad/*.repository.ts]
-  P -->|SQL parametrizado| D[(PostgreSQL)]
-  R -. usa .-> S[shared/<br/>structures · algorithms · logger]
+flowchart TD
+    U[Usuario] --> W[Interfaz web]
+    W --> A[app/web/main.ts]
+    A --> C[Conversions]
+    A --> H[History]
+    A --> G[Charts]
+    A --> E[Exchange Rates API]
+    E --> R[Exchange Rates Repository]
+    R --> D[(PostgreSQL)]
+    H --> E
+    G --> E
+    E --> S[Shared]
 ```
 
-Actualiza esta sección con las funcionalidades de tu producto (historia H2.1).
+## 9. Verificación de arquitectura
+
+La organización del proyecto se comprueba mediante las pruebas automatizadas ubicadas en `tests/unit/architecture.test.ts`, ejecutadas con el comando `npm test`.
+
+Estas pruebas permiten verificar las reglas de organización, la separación entre funcionalidades y la independencia de los elementos compartidos.
+
+**Conclusión:** la arquitectura de CambioVenezuela organiza el sistema de acuerdo con sus funcionalidades principales, facilitando su comprensión, mantenimiento y ampliación.

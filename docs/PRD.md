@@ -110,3 +110,52 @@ Para el gráfico se utilizará Canvas, permitiendo representar visualmente los c
 - Precisión de los cálculos y redondeo de los resultados.
 - Rendimiento del gráfico cuando se consulten grandes cantidades de registros.
 - Definir el mecanismo de actualización y carga de las tasas históricas.
+
+## Modelo entidad-relación (H10.1)
+
+```mermaid
+erDiagram
+    CURRENCIES ||--o{ SOURCE_CURRENCIES : relaciona
+    RATE_SOURCES ||--o{ SOURCE_CURRENCIES : ofrece
+    CURRENCIES ||--o{ EXCHANGE_RATES : moneda_base
+    CURRENCIES ||--o{ EXCHANGE_RATES : moneda_destino
+    RATE_SOURCES ||--o{ EXCHANGE_RATES : publica
+    CURRENCIES ||--o{ CONVERSIONS : origen
+    CURRENCIES ||--o{ CONVERSIONS : destino
+
+    CURRENCIES {
+        int id PK
+        varchar code UK
+        varchar name UK
+    }
+
+    RATE_SOURCES {
+        int id PK
+        varchar name UK
+        text url
+    }
+
+    SOURCE_CURRENCIES {
+        int source_id PK, FK
+        int currency_id PK, FK
+    }
+
+    EXCHANGE_RATES {
+        int id PK
+        int base_currency_id FK
+        int quote_currency_id FK
+        decimal rate
+        date rate_date
+        int source_id FK
+    }
+
+    CONVERSIONS {
+        int id PK
+        decimal amount
+        int source_currency_id FK
+        int target_currency_id FK
+        decimal exchange_rate
+        decimal converted_amount
+        timestamp created_at
+    }
+```

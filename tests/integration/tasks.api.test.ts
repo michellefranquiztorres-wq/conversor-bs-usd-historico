@@ -1,5 +1,4 @@
-// Prueba de integración: la API completa contra un PostgreSQL REAL (base app_test).
-// Requisito: la base debe estar corriendo →  docker compose up -d
+
 import request from 'supertest';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../../src/app/create-app.ts';
@@ -8,61 +7,196 @@ import { createPool } from '../../src/shared/db.ts';
 try {
   process.loadEnvFile('.env');
 } catch {
-  // En CI no hay .env.
+  // En CI las variables llegan desde el workflow.
 }
 
 const pool = createPool(process.env.TEST_DATABASE_URL!);
 const app = createApp({ pool });
 
+const validRate = {
+  baseCurrencyId: 1,
+  quoteCurrencyId: 2,
+  rate: 450.5,
+  rateDate: '2026-12-01',
+  sourceId: 1,
+};
+
 beforeEach(async () => {
-  await pool.query('TRUNCATE tasks RESTART IDENTITY');
+  await pool.query(`
+    TRUNCATE TABLE
+      conversions,
+      exchange_rates,
+      source_currencies,
+      rate_sources,
+      currencies
+    RESTART IDENTITY CASCADE
+  `);
+
+  await pool.query(`
+    INSERT INTO currencies (code, name) VALUES
+      ('USD', 'Dólar estadounidense'),
+      ('VES', 'Bolívar venezolano'),
+      ('EUR', 'Euro')
+  `);
+
+  await pool.query(`
+    INSERT INTO rate_sources (name, url) VALUES
+      ('Fuente de prueba', 'https://example.com')
+  `);
+
+  await pool.query(`
+    INSERT INTO source_currencies (source_id, currency_id)
+    VALUES (1, 1), (1, 2), (1, 3)
+  `);
 });
 
 afterAll(async () => {
   await pool.end();
 });
 
-describe('API /api/tasks', () => {
-  it('GET /api/health responde ok', async () => {
+describe('API /api/exchange-rates', () => {
+  it('GET /api/health responde correctamente', async () => {
     const res = await request(app).get('/api/health');
+
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ status: 'ok' });
   });
 
-  it('crea una tarea y la devuelve en la lista', async () => {
-    const created = await request(app).post('/api/tasks').send({ title: 'Estudiar SQL' });
-    expect(created.status).toBe(201);
-    expect(created.body).toMatchObject({ id: 1, title: 'Estudiar SQL', done: false });
+  it('registra una tasa y la devuelve en la lista', async () => {
+    const created = await request(app)
+      .post('/api/exchange-rates')
+      .send(validRate);
 
-    const list = await request(app).get('/api/tasks');
+    expect(created.status).toBe(201);
+    expect(created.body).toMatchObject({
+      id: 1,
+      baseCurrencyId: 1,
+      quoteCurrencyId: 2,
+      rate: 450.5,
+      sourceId: 1,
+    });
+
+    const list = await request(app).get('/api/exchange-rates');
+
     expect(list.status).toBe(200);
     expect(list.body).toHaveLength(1);
   });
 
-  it('rechaza un título vacío con 400', async () => {
-    const res = await request(app).post('/api/tasks').send({ title: '   ' });
+  it('consulta una tasa por su identificador', async () => {
+    await request(app).post('/api/exchange-rates').send(validRate);
+
+    const res = await request(app).get('/api/exchange-rates/1');
+
+    expect(res.status).toBe(200);
+    expect(res.body.rate).toBe(450.5);
+  });
+
+  it('rechaza una tasa con valor negativo', async () => {
+    const res = await request(app)
+      .post('/api/exchange-rates')
+      .send({ ...validRate, rate: -10 });
+
     expect(res.status).toBe(400);
     expect(res.body.error).toBe('Datos no válidos');
   });
 
-  it('edita una tarea existente', async () => {
-    await request(app).post('/api/tasks').send({ title: 'Original' });
-    const res = await request(app).put('/api/tasks/1').send({ title: 'Editada', done: true });
+  it('edita una tasa existente', async () => {
+    await request(app).post('/api/exchange-rates').send(validRate);
+
+    const res = await request(app)
+      .put('/api/exchange-rates/1')
+      .send({ ...validRate, rate: 500 });
+
     expect(res.status).toBe(200);
-    expect(res.body).toMatchObject({ title: 'Editada', done: true });
+    expect(res.body.rate).toBe(500);
   });
 
-  it('elimina una tarea y luego responde 404', async () => {
-    await request(app).post('/api/tasks').send({ title: 'Temporal' });
-    expect((await request(app).delete('/api/tasks/1')).status).toBe(204);
-    expect((await request(app).get('/api/tasks/1')).status).toBe(404);
+  it('elimina una tasa existente', async () => {
+    await request(app).post('/api/exchange-rates').send(validRate);
+
+    const deleted = await request(app).delete('/api/exchange-rates/1');
+    const missing = await request(app).get('/api/exchange-rates/1');
+
+    expect(deleted.status).toBe(204);
+    expect(missing.status).toBe(404);
   });
 
-  it('no permite inyección SQL en el título: se guarda como texto', async () => {
-    const malicious = "x'); DROP TABLE tasks; --";
-    const res = await request(app).post('/api/tasks').send({ title: malicious });
+  it('responde 404 cuando la tasa no existe', async () => {
+    const res = await request(app).get('/api/exchange-rates/999');
+
+    expect(res.status).toBe(404);
+    expect(res.body.error).toBe('Tasa de cambio no encontrada');
+  });
+});
+
+describe('API /api/conversions', () => {
+  it('registra una conversión de USD a VES', async () => {
+    await request(app).post('/api/exchange-rates').send(validRate);
+
+    const res = await request(app)
+      .post('/api/conversions')
+      .send({
+        amount: 10,
+        sourceCurrency: 'USD',
+        targetCurrency: 'VES',
+      });
+
     expect(res.status).toBe(201);
-    expect(res.body.title).toBe(malicious);
-    expect((await request(app).get('/api/tasks')).body).toHaveLength(1);
+    expect(res.body).toMatchObject({
+      id: 1,
+      amount: 10,
+      sourceCurrency: 'USD',
+      targetCurrency: 'VES',
+      exchangeRate: 450.5,
+      convertedAmount: 4505,
+    });
+  });
+
+  it('registra una conversión de VES a USD', async () => {
+    await request(app).post('/api/exchange-rates').send(validRate);
+
+    const res = await request(app)
+      .post('/api/conversions')
+      .send({
+        amount: 4505,
+        sourceCurrency: 'VES',
+        targetCurrency: 'USD',
+      });
+
+    expect(res.status).toBe(201);
+    expect(res.body.convertedAmount).toBe(10);
+    expect(res.body.sourceCurrency).toBe('VES');
+    expect(res.body.targetCurrency).toBe('USD');
+  });
+
+  it('consulta y lista las conversiones registradas', async () => {
+    await request(app).post('/api/exchange-rates').send(validRate);
+
+    await request(app).post('/api/conversions').send({
+      amount: 10,
+      sourceCurrency: 'USD',
+      targetCurrency: 'VES',
+    });
+
+    const detail = await request(app).get('/api/conversions/1');
+    const list = await request(app).get('/api/conversions');
+
+    expect(detail.status).toBe(200);
+    expect(detail.body.id).toBe(1);
+    expect(list.status).toBe(200);
+    expect(list.body).toHaveLength(1);
+  });
+
+  it('rechaza una cantidad igual a cero', async () => {
+    const res = await request(app)
+      .post('/api/conversions')
+      .send({
+        amount: 0,
+        sourceCurrency: 'USD',
+        targetCurrency: 'VES',
+      });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe('Datos no válidos');
   });
 });

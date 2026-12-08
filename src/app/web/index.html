@@ -1,42 +1,90 @@
 <!doctype html>
 <html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Mi producto · proyecto de Lenguaje de Programación" />
-    <title>Mi producto</title>
-    <link rel="stylesheet" href="./styles.css" />
-  </head>
-  <body>
-    <header class="site-header">
-      <h1>Mi producto</h1>
-      <p>Plantilla de ejemplo. Reemplaza esta pantalla por la de tu producto.</p>
-    </header>
 
-    <main>
-      <section aria-labelledby="new-task-title">
-        <h2 id="new-task-title">Nueva tarea</h2>
-        <form id="task-form" novalidate>
-          <label for="task-title">Título</label>
-          <div class="row">
-            <input id="task-title" name="title" type="text" maxlength="120" required autocomplete="off" />
-            <button type="submit">Agregar</button>
-          </div>
-          <p id="form-error" class="error" role="alert"></p>
-        </form>
-      </section>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="CambioVenezuela: conversor de bolívares y dólares con histórico de tasas." />
+  <title>CambioVenezuela | Conversor Bs/USD</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
 
-      <section aria-labelledby="list-title">
-        <h2 id="list-title">Tareas <span id="task-count" class="count"></span></h2>
-        <ul id="task-list" class="task-list"></ul>
-        <p id="empty-state" class="muted" hidden>Todavía no hay tareas.</p>
-      </section>
-    </main>
+<body>
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true">₿</span>
+      <div>
+        <h1>CambioVenezuela</h1>
+        <p>Conversor de bolívares y dólares</p>
+      </div>
+    </div>
+  </header>
 
-    <footer class="site-footer">
-      <p>Lenguaje de Programación · 2026</p>
-    </footer>
+  <main>
+    <section class="converter" aria-labelledby="converter-title">
+      <h2 id="converter-title">Conversor de monedas</h2>
+      <p class="muted">Calcula el equivalente de tu dinero.</p>
 
-    <script type="module" src="./main.ts"></script>
-  </body>
+      <form id="conversion-form" novalidate>
+        <label for="amount">Cantidad</label>
+        <input id="amount" name="amount" type="number" min="0.01" step="0.01" placeholder="Introduce una cantidad"
+          required />
+
+        <label for="direction">Tipo de conversión</label>
+        <select id="direction" name="direction">
+          <option value="USD-VES">Dólares a bolívares (USD → VES)</option>
+          <option value="VES-USD">Bolívares a dólares (VES → USD)</option>
+        </select>
+
+        <button type="submit">Convertir</button>
+        <p id="conversion-error" class="error" role="alert"></p>
+      </form>
+
+      <div class="result" aria-live="polite">
+        <p>Resultado de la conversión</p>
+        <output id="conversion-result">0,00</output>
+        <p id="rate-used" class="muted">Tasa utilizada: pendiente</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="history-title">
+      <h2 id="history-title">Historial de tasas</h2>
+      <p class="muted">Consulta los valores registrados en el sistema.</p>
+
+      <p id="history-error" class="error" role="alert"></p>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Tasa USD/VES</th>
+              <th>Fuente</th>
+            </tr>
+          </thead>
+          <tbody id="history-list">
+            <tr>
+              <td colspan="3">Cargando historial...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="chart-title">
+      <h2 id="chart-title">Gráfico histórico</h2>
+      <p class="muted">Evolución de la tasa de cambio USD/VES.</p>
+      <canvas id="history-chart" width="800" height="350" role="img"
+        aria-label="Gráfico histórico de tasas de cambio"></canvas>
+      <p id="chart-message" class="muted"></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>CambioVenezuela · Ingeniería de Sistemas · 2026</p>
+  </footer>
+
+  <script type="module" src="./main.ts"></script>
+</body>
+
 </html>
