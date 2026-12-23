@@ -11,7 +11,7 @@ import { createExchangeRateRouter } from '../exchange-rates/exchange-rates.route
 
 import { createConversionRepository } from '../conversions/conversions.repository.ts';
 import { createConversionRouter } from '../conversions/conversions.routes.ts';
-import type { OperationLog } from '../shared/operation-log.ts';
+
 
 const webDist = path.resolve(import.meta.dirname, '../../dist/web');
 
