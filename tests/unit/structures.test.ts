@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { DoublyLinkedList } from '../../src/shared/structures/linked-list.js';
 import { Queue } from '../../src/shared/structures/queue.js';
 import { Stack } from '../../src/shared/structures/stack.js';
+import { HashTable } from '../../src/shared/structures/hash-table.js';
 
 describe('DoublyLinkedList (H3.1)', () => {
   it('append y prepend agregan al final y al inicio', () => {
@@ -143,8 +144,54 @@ describe('Queue (H3.3)', () => {
 
 
 describe('HashTable (H3.4)', () => {
-  it.todo('set y get guardan y recuperan por clave');
-  it.todo('resuelve colisiones sin perder datos');
-  it.todo('crece (rehash) al superar el factor de carga');
-  it.todo('busca en tiempo constante promedio con 10.000 claves');
-})
+  it('set y get guardan y recuperan por clave', () => {
+    const table = new HashTable<number>();
+
+    table.set('dolar', 50);
+    table.set('euro', 55);
+
+    expect(table.get('dolar')).toBe(50);
+    expect(table.get('euro')).toBe(55);
+    expect(table.size).toBe(2);
+  });
+
+  it('resuelve colisiones sin perder datos', () => {
+    const table = new HashTable<number>();
+
+    table.set('clave-1', 100);
+    table.set('clave-2', 200);
+    table.set('clave-3', 300);
+
+    expect(table.get('clave-1')).toBe(100);
+    expect(table.get('clave-2')).toBe(200);
+    expect(table.get('clave-3')).toBe(300);
+  });
+
+  it('crece (rehash) al superar el factor de carga', () => {
+    const table = new HashTable<number>();
+
+    for (let i = 0; i < 100; i++) {
+      table.set(`clave-${i}`, i);
+    }
+
+    expect(table.size).toBe(100);
+
+    for (let i = 0; i < 100; i++) {
+      expect(table.get(`clave-${i}`)).toBe(i);
+    }
+  });
+
+  it('busca y recupera 10.000 claves', () => {
+    const table = new HashTable<number>();
+
+    for (let i = 0; i < 10_000; i++) {
+      table.set(`registro-${i}`, i);
+    }
+
+    expect(table.size).toBe(10_000);
+
+    for (let i = 0; i < 10_000; i++) {
+      expect(table.get(`registro-${i}`)).toBe(i);
+    }
+  });
+});

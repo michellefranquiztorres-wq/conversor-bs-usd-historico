@@ -1,33 +1,127 @@
-// Historia H3.4 · Tabla hash con manejo de colisiones. Escríbela a mano.
-// NO uses Map ni objetos como diccionario por dentro: el punto es construir la tuya.
-//
-// Pasos sugeridos:
-//   1. Un arreglo de "cubetas" (buckets) de tamaño fijo, por ejemplo 64.
-//   2. Una función hash que convierta la clave (texto) en un índice de ese arreglo.
-//   3. Colisiones por encadenamiento: cada cubeta guarda una lista de pares [clave, valor].
-//   4. Cuando el factor de carga (elementos / cubetas) pase de 0.75, duplica el arreglo
-//      y reubica todo (rehash).
-//
-// Criterio de aceptación: búsqueda en tiempo constante promedio con 10.000 registros.
+
+/**
+ * Tabla Hash propia con encadenamiento para resolver colisiones.
+ * Utiliza un arreglo de cubetas y redimensionamiento automático.
+ */
+
+interface HashNode<V> {
+  key: string;
+  value: V;
+  next: HashNode<V> | null;
+}
 
 export class HashTable<V> {
-  set(_key: string, _value: V): void {
-    throw new Error('Pendiente: H3.4');
+  private buckets: Array<HashNode<V> | null> = new Array(64).fill(null);
+  private count = 0;
+
+  private hash(key: string): number {
+    let hash = 0;
+
+    for (let i = 0; i < key.length; i++) {
+      hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
+    }
+
+    return hash % this.buckets.length;
   }
 
-  get(_key: string): V | undefined {
-    throw new Error('Pendiente: H3.4');
+  set(key: string, value: V): void {
+    const index = this.hash(key);
+    let current = this.buckets[index];
+
+    while (current !== null) {
+      if (current.key === key) {
+        current.value = value;
+        return;
+      }
+
+      current = current.next;
+    }
+
+    const newNode: HashNode<V> = {
+      key,
+      value,
+      next: this.buckets[index],
+    };
+
+    this.buckets[index] = newNode;
+    this.count++;
+
+    if (this.count / this.buckets.length > 0.75) {
+      this.resize();
+    }
   }
 
-  has(_key: string): boolean {
-    throw new Error('Pendiente: H3.4');
+  get(key: string): V | undefined {
+    const index = this.hash(key);
+    let current = this.buckets[index];
+
+    while (current !== null) {
+      if (current.key === key) {
+        return current.value;
+      }
+
+      current = current.next;
+    }
+
+    return undefined;
   }
 
-  delete(_key: string): boolean {
-    throw new Error('Pendiente: H3.4');
+  has(key: string): boolean {
+    const index = this.hash(key);
+    let current = this.buckets[index];
+
+    while (current !== null) {
+      if (current.key === key) {
+        return true;
+      }
+
+      current = current.next;
+    }
+
+    return false;
+  }
+
+  delete(key: string): boolean {
+    const index = this.hash(key);
+    let current = this.buckets[index];
+    let previous: HashNode<V> | null = null;
+
+    while (current !== null) {
+      if (current.key === key) {
+        if (previous === null) {
+          this.buckets[index] = current.next;
+        } else {
+          previous.next = current.next;
+        }
+
+        this.count--;
+        return true;
+      }
+
+      previous = current;
+      current = current.next;
+    }
+
+    return false;
   }
 
   get size(): number {
-    throw new Error('Pendiente: H3.4');
+    return this.count;
+  }
+
+  private resize(): void {
+    const oldBuckets = this.buckets;
+
+    this.buckets = new Array(oldBuckets.length * 2).fill(null);
+    this.count = 0;
+
+    for (const bucket of oldBuckets) {
+      let current = bucket;
+
+      while (current !== null) {
+        this.set(current.key, current.value);
+        current = current.next;
+      }
+    }
   }
 }
