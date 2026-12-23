@@ -11,6 +11,7 @@ import { createExchangeRateRouter } from '../exchange-rates/exchange-rates.route
 
 import { createConversionRepository } from '../conversions/conversions.repository.ts';
 import { createConversionRouter } from '../conversions/conversions.routes.ts';
+import type { OperationLog } from '../shared/operation-log.ts';
 
 const webDist = path.resolve(import.meta.dirname, '../../dist/web');
 
@@ -24,11 +25,18 @@ const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
   res.status(500).json({ error: 'Error interno del servidor' });
 };
 
-export function createApp({ pool }: { pool: Pool }) {
+export function createApp({
+  pool,
+  operationLog,
+}: {
+  pool: Pool;
+  operationLog?: import('../shared/operation-log.ts').OperationLog;
+}) {
   const app = express();
 
   app.disable('x-powered-by');
   app.use(express.json({ limit: '100kb' }));
+  app.use(express.text({ type: ['text/csv', 'text/plain'], limit: '1mb' }));
 
   app.use((req, _res, next) => {
     logger.debug(`${req.method} ${req.url}`);
@@ -45,7 +53,7 @@ export function createApp({ pool }: { pool: Pool }) {
 
   app.use(
     '/api/exchange-rates',
-    createExchangeRateRouter(exchangeRateRepository),
+    createExchangeRateRouter(exchangeRateRepository, operationLog),
   );
 
   // Funcionalidad: conversiones.
@@ -53,7 +61,11 @@ export function createApp({ pool }: { pool: Pool }) {
 
   app.use(
     '/api/conversions',
-    createConversionRouter(conversionRepository, exchangeRateRepository),
+    createConversionRouter(
+      conversionRepository,
+      exchangeRateRepository,
+      operationLog,
+    ),
   );
 
   app.use('/api', (_req, res) => {

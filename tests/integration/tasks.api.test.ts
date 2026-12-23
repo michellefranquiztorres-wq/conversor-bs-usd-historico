@@ -200,3 +200,65 @@ describe('API /api/conversions', () => {
     expect(res.body.error).toBe('Datos no válidos');
   });
 });
+
+describe('API CSV /api/conversions', () => {
+  it('importa conversiones desde un archivo CSV', async () => {
+    const csv = [
+      'amount,sourceCurrency,targetCurrency,exchangeRate,convertedAmount',
+      '10,USD,VES,450.5,4505',
+      '20,USD,VES,450.5,9010',
+    ].join('\n');
+
+    const res = await request(app)
+      .post('/api/conversions/import')
+      .set('Content-Type', 'text/csv')
+      .send(csv);
+
+    expect(res.status).toBe(201);
+    expect(res.body.imported).toBe(2);
+    expect(res.body.errors).toHaveLength(0);
+
+    const list = await request(app).get('/api/conversions');
+
+    expect(list.status).toBe(200);
+    expect(list.body).toHaveLength(2);
+  });
+
+  it('reporta errores indicando la línea del CSV', async () => {
+    const csv = [
+      'amount,sourceCurrency,targetCurrency,exchangeRate,convertedAmount',
+      '10,USD,VES,450.5,4505',
+      '20,USD,USD,450.5,9010',
+    ].join('\n');
+
+    const res = await request(app)
+      .post('/api/conversions/import')
+      .set('Content-Type', 'text/csv')
+      .send(csv);
+
+    expect(res.status).toBe(207);
+    expect(res.body.imported).toBe(1);
+    expect(res.body.errors).toHaveLength(1);
+    expect(res.body.errors[0].line).toBe(3);
+  });
+
+  it('exporta las conversiones en formato CSV', async () => {
+    await request(app).post('/api/exchange-rates').send(validRate);
+
+    await request(app).post('/api/conversions').send({
+      amount: 10,
+      sourceCurrency: 'USD',
+      targetCurrency: 'VES',
+    });
+
+    const res = await request(app).get('/api/conversions/export');
+
+    expect(res.status).toBe(200);
+    expect(res.headers['content-type']).toContain('text/csv');
+    expect(res.text).toContain(
+      'amount,sourceCurrency,targetCurrency,exchangeRate,convertedAmount,date',
+    );
+    expect(res.text).toContain('USD');
+    expect(res.text).toContain('VES');
+  });
+});

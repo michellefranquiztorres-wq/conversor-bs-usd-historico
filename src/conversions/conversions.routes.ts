@@ -3,6 +3,11 @@ import { Router } from 'express';
 import { z } from 'zod';
 import type { ConversionRepository } from './conversions.repository.ts';
 import type { ExchangeRateRepository } from '../exchange-rates/exchange-rates.repository.ts';
+import type { OperationLog } from '../shared/operation-log.ts';
+import {
+    exportConversionsCsv,
+    parseConversionsCsv,
+} from './conversions.csv.ts';
 
 const conversionSchema = z.object({
     amount: z.number().positive(),
@@ -16,12 +21,88 @@ const conversionSchema = z.object({
 export function createConversionRouter(
     repository: ConversionRepository,
     exchangeRates: ExchangeRateRepository,
+    operationLog?: OperationLog,
 ) {
     const router = Router();
 
     router.get('/', async (_req, res, next) => {
         try {
             res.json(await repository.list());
+        } catch (error) {
+            next(error);
+        }
+    });
+
+    // Exportar todas las conversiones a CSV.
+    router.get('/export', async (_req, res, next) => {
+        try {
+            const conversions = await repository.listAll();
+            const csv = exportConversionsCsv(conversions);
+
+            res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+            res.setHeader(
+                'Content-Disposition',
+                'attachment; filename="conversiones.csv"',
+            );
+
+            res.send(csv);
+        } catch (error) {
+            next(error);
+        }
+    });
+
+    // Importar conversiones desde un archivo CSV.
+    router.post('/import', async (req, res, next) => {
+        try {
+            if (typeof req.body !== 'string') {
+                res.status(400).json({
+                    imported: 0,
+                    errors: [{
+                        line: 1,
+                        message: 'Debe enviar el contenido de un archivo CSV.',
+                    }],
+                });
+                return;
+            }
+
+            const result = parseConversionsCsv(req.body);
+            const errors = [...result.errors];
+            let imported = 0;
+
+            for (const [index, row] of result.rows.entries()) {
+                const line = index + 2;
+
+                try {
+                    const conversion = await repository.createFromCsv(
+                        {
+                            amount: row.amount,
+                            sourceCurrency: row.sourceCurrency,
+                            targetCurrency: row.targetCurrency,
+                        },
+                        row.exchangeRate,
+                    );
+
+                    await operationLog?.write({
+                        action: 'create',
+                        entity: 'conversion',
+                        id: conversion.id,
+                    });
+
+                    imported++;
+                } catch (error) {
+                    errors.push({
+                        line,
+                        message: error instanceof Error
+                            ? error.message
+                            : 'No se pudo importar la conversión.',
+                    });
+                }
+            }
+
+            res.status(errors.length > 0 ? 207 : 201).json({
+                imported,
+                errors,
+            });
         } catch (error) {
             next(error);
         }
@@ -79,6 +160,12 @@ export function createConversionRouter(
 
             const conversion = await repository.create(input, exchangeRate);
 
+            await operationLog?.write({
+                action: 'create',
+                entity: 'conversion',
+                id: conversion.id,
+            });
+
             res.status(201).json(conversion);
         } catch (error) {
             next(error);
@@ -87,5 +174,3 @@ export function createConversionRouter(
 
     return router;
 }
-
-
