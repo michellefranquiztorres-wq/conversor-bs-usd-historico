@@ -1,23 +1,68 @@
-// Historia H3.3 · Cola (FIFO) o cola de prioridad. Escríbela a mano.
-// Úsala para procesar trabajo en orden: pedidos, turnos, notificaciones.
-//
-// Reto: que `dequeue` sea O(1). Pista: un arreglo con `shift()` NO es O(1).
-// Si tu producto necesita prioridad, implementa un montículo (heap) binario.
+
+/**
+ * Cola FIFO (First In, First Out).
+ * Implementada mediante nodos enlazados para que enqueue y dequeue
+ * tengan complejidad O(1).
+ */
+
+interface QueueNode<T> {
+  value: T;
+  next: QueueNode<T> | null;
+}
 
 export class Queue<T> {
-  enqueue(_value: T): void {
-    throw new Error('Pendiente: H3.3');
+  private front: QueueNode<T> | null = null;
+  private rear: QueueNode<T> | null = null;
+  private count = 0;
+
+  enqueue(value: T): void {
+    const newNode: QueueNode<T> = {
+      value,
+      next: null,
+    };
+
+    if (this.rear === null) {
+      this.front = newNode;
+      this.rear = newNode;
+    } else {
+      this.rear.next = newNode;
+      this.rear = newNode;
+    }
+
+    this.count++;
   }
 
   dequeue(): T | undefined {
-    throw new Error('Pendiente: H3.3');
+    if (this.front === null) {
+      return undefined;
+    }
+
+    const value = this.front.value;
+    this.front = this.front.next;
+    this.count--;
+
+    if (this.front === null) {
+      this.rear = null;
+    }
+
+    return value;
   }
 
   peek(): T | undefined {
-    throw new Error('Pendiente: H3.3');
+    return this.front?.value;
   }
 
   get size(): number {
-    throw new Error('Pendiente: H3.3');
+    return this.count;
+  }
+
+  isEmpty(): boolean {
+    return this.count === 0;
+  }
+
+  clear(): void {
+    this.front = null;
+    this.rear = null;
+    this.count = 0;
   }
 }

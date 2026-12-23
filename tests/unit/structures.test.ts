@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { DoublyLinkedList } from '../../src/shared/structures/linked-list.js';
+import { Queue } from '../../src/shared/structures/queue.js';
 import { Stack } from '../../src/shared/structures/stack.js';
 
 describe('DoublyLinkedList (H3.1)', () => {
@@ -93,14 +94,57 @@ describe('Stack (H3.2)', () => {
   });
 });
 
+
 describe('Queue (H3.3)', () => {
-  it.todo('dequeue devuelve en el mismo orden en que entraron (FIFO)');
-  it.todo('dequeue es O(1) con 100.000 elementos');
+  it('enqueue y dequeue respetan el orden FIFO', () => {
+    const queue = new Queue<number>();
+
+    queue.enqueue(10);
+    queue.enqueue(20);
+    queue.enqueue(30);
+
+    expect(queue.dequeue()).toBe(10);
+    expect(queue.dequeue()).toBe(20);
+    expect(queue.dequeue()).toBe(30);
+  });
+
+  it('dequeue procesa 100.000 elementos sin perder el orden', () => {
+    const queue = new Queue<number>();
+
+    for (let i = 0; i < 100_000; i++) {
+      queue.enqueue(i);
+    }
+
+    expect(queue.size).toBe(100_000);
+
+    for (let i = 0; i < 100_000; i++) {
+      expect(queue.dequeue()).toBe(i);
+    }
+
+    expect(queue.isEmpty()).toBe(true);
+  });
+
+  it('peek consulta el primer elemento sin eliminarlo', () => {
+    const queue = new Queue<string>();
+
+    queue.enqueue('primero');
+    queue.enqueue('segundo');
+
+    expect(queue.peek()).toBe('primero');
+    expect(queue.size).toBe(2);
+  });
+
+  it('dequeue devuelve undefined cuando está vacía', () => {
+    const queue = new Queue<number>();
+
+    expect(queue.dequeue()).toBeUndefined();
+  });
 });
+
 
 describe('HashTable (H3.4)', () => {
   it.todo('set y get guardan y recuperan por clave');
   it.todo('resuelve colisiones sin perder datos');
   it.todo('crece (rehash) al superar el factor de carga');
   it.todo('busca en tiempo constante promedio con 10.000 claves');
-});
+})
