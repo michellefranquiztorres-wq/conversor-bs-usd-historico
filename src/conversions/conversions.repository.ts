@@ -52,6 +52,18 @@ export function createConversionRepository(pool: Pool) {
             return rows.map(toConversion);
         },
 
+        async listAll(): Promise<ConversionResult[]> {
+            const { rows } = await pool.query<ConversionRow>(
+                `SELECT ${COLUMNS}
+         FROM conversions c
+         JOIN currencies source ON source.id = c.source_currency_id
+         JOIN currencies target ON target.id = c.target_currency_id
+         ORDER BY c.created_at DESC, c.id DESC`,
+            );
+
+            return rows.map(toConversion);
+        },
+
         async findById(id: number): Promise<ConversionResult | null> {
             const { rows } = await pool.query<ConversionRow>(
                 `SELECT ${COLUMNS}
@@ -109,9 +121,15 @@ export function createConversionRepository(pool: Pool) {
 
             return toConversion(rows[0]);
         },
+
+        async createFromCsv(
+            input: ConversionInput,
+            exchangeRate: number,
+        ): Promise<ConversionResult> {
+            return this.create(input, exchangeRate);
+        },
     };
 }
 
 export type ConversionRepository =
     ReturnType<typeof createConversionRepository>;
-

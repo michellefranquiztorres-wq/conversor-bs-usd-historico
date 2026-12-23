@@ -71,6 +71,23 @@
       </div>
     </section>
 
+    <section aria-labelledby="csv-title">
+      <h2 id="csv-title">Importar y exportar conversiones</h2>
+      <p class="muted">
+        Carga hasta 1.000 conversiones desde un archivo CSV o descarga tu historial.
+      </p>
+
+      <div class="csv-actions">
+        <label for="csv-file">Seleccionar archivo CSV</label>
+        <input id="csv-file" type="file" accept=".csv,text/csv" />
+
+        <button id="csv-import" type="button">Importar CSV</button>
+        <button id="csv-export" type="button">Exportar conversiones</button>
+      </div>
+
+      <p id="csv-message" class="muted" role="status" aria-live="polite"></p>
+    </section>
+
     <section aria-labelledby="chart-title">
       <h2 id="chart-title">Gráfico histórico</h2>
       <p class="muted">Evolución de la tasa de cambio USD/VES.</p>

@@ -2,6 +2,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import type { ExchangeRateRepository } from './exchange-rates.repository.ts';
+import type { OperationLog } from '../shared/operation-log.ts';
 
 const IdParam = z.coerce.number().int().positive();
 
@@ -15,6 +16,7 @@ const ExchangeRateInput = z.object({
 
 export function createExchangeRateRouter(
     exchangeRates: ExchangeRateRepository,
+    operationLog?: OperationLog,
 ): Router {
     const router = Router();
 
@@ -37,12 +39,21 @@ export function createExchangeRateRouter(
 
     router.post('/', async (req, res) => {
         const input = ExchangeRateInput.parse(req.body);
-        res.status(201).json(await exchangeRates.create(input));
+        const created = await exchangeRates.create(input);
+
+        await operationLog?.write({
+            action: 'create',
+            entity: 'exchange_rate',
+            id: created.id,
+        });
+
+        res.status(201).json(created);
     });
 
     router.put('/:id', async (req, res) => {
+        const id = IdParam.parse(req.params.id);
         const rate = await exchangeRates.update(
-            IdParam.parse(req.params.id),
+            id,
             ExchangeRateInput.parse(req.body),
         );
 
@@ -51,13 +62,26 @@ export function createExchangeRateRouter(
             return;
         }
 
+        await operationLog?.write({
+            action: 'update',
+            entity: 'exchange_rate',
+            id: rate.id,
+        });
+
         res.json(rate);
     });
 
     router.delete('/:id', async (req, res) => {
-        const removed = await exchangeRates.remove(
-            IdParam.parse(req.params.id),
-        );
+        const id = IdParam.parse(req.params.id);
+        const removed = await exchangeRates.remove(id);
+
+        if (removed) {
+            await operationLog?.write({
+                action: 'delete',
+                entity: 'exchange_rate',
+                id,
+            });
+        }
 
         res.status(removed ? 204 : 404).end();
     });
