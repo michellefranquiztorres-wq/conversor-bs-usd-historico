@@ -1,6 +1,6 @@
 
 import { describe, it, expect } from 'vitest';
-import { DoublyLinkedList } from '../../src/shared/structures/linked-list';
+import { DoublyLinkedList } from '../../src/shared/structures/linked-list.js';
 
 describe('DoublyLinkedList (H3.1)', () => {
   it('append y prepend agregan al final y al inicio', () => {
